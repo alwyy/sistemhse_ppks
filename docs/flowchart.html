@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flowchart Sistem HSE Monitor PPKS</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .header h1 {
+            font-size: clamp(1.25rem, 5vw, 2.5rem);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: clamp(0.75rem, 3vw, 1.1rem);
+            padding: 0 0.5rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* Mobile Navigation Tabs */
+        .nav-tabs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.75rem;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-tab {
+            padding: 0.6rem 0.75rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 8px;
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            text-align: center;
+            min-height: 44px;
+            /* Touch-friendly size */
+        }
+
+        .nav-tab:hover,
+        .nav-tab:active {
+            background: rgba(5, 150, 105, 0.3);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            box-shadow: 0 4px 15px rgba(5, 150, 105, 0.4);
+        }
+
+        .nav-tab i {
+            font-size: 0.9rem;
+        }
+
+        .nav-tab .tab-text {
+            display: none;
+        }
+
+        .flowchart-section {
+            display: none;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .flowchart-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-size: clamp(1.1rem, 4vw, 1.5rem);
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid rgba(5, 150, 105, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .section-title i {
+            color: #10b981;
+        }
+
+        /* Mermaid Diagram Container - Scrollable on Mobile */
+        .mermaid-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 1rem;
+        }
+
+        .mermaid {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 1rem;
+            border-radius: 12px;
+            min-width: 600px;
+            /* Ensure diagram doesn't get too squished */
+        }
+
+        .scroll-hint {
+            display: block;
+            text-align: center;
+            color: #10b981;
+            font-size: 0.75rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.8;
+        }
+
+        .description-box {
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.1) 0%, rgba(4, 120, 87, 0.1) 100%);
+            border-left: 4px solid #10b981;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.875rem;
+        }
+
+        /* Role Cards Grid */
+        .role-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .role-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.25rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .role-card:active {
+            transform: scale(0.98);
+        }
+
+        .role-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            color: #10b981;
+            font-size: 1rem;
+        }
+
+        .role-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .role-card li {
+            padding: 0.4rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .role-card li:last-child {
+            border-bottom: none;
+        }
+
+        .role-card li i {
+            color: #10b981;
+            font-size: 0.7rem;
+            flex-shrink: 0;
+        }
+
+        /* Status Flow - Vertical on Mobile */
+        .status-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: center;
+            margin: 1.5rem 0;
+        }
+
+        .status-badge {
+            padding: 0.6rem 1.25rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            width: 100%;
+            max-width: 200px;
+            text-align: center;
+        }
+
+        .status-badge.draft {
+            background: #6b7280;
+        }
+
+        .status-badge.dikirim {
+            background: #f59e0b;
+            color: #000;
+        }
+
+        .status-badge.darurat {
+            background: #dc2626;
+            animation: pulse 1.5s infinite;
+        }
+
+        .status-badge.diverifikasi {
+            background: #3b82f6;
+        }
+
+        .status-badge.ditindaklanjuti {
+            background: #8b5cf6;
+        }
+
+        .status-badge.selesai {
+            background: #10b981;
+        }
+
+        .status-badge.ditolak {
+            background: #ef4444;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7);
+            }
+
+            50% {
+                box-shadow: 0 0 0 10px rgba(220, 38, 38, 0);
+            }
+        }
+
+        .arrow {
+            font-size: 1.25rem;
+            color: #10b981;
+            transform: rotate(90deg);
+        }
+
+        /* Report Types Grid */
+        .report-types {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .report-type-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .report-type-card i {
+            font-size: 1.75rem;
+            flex-shrink: 0;
+        }
+
+        .report-type-card .text-content {
+            text-align: left;
+        }
+
+        .report-type-card h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .report-type-card small {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .report-type-card.accident i {
+            color: #ef4444;
+        }
+
+        .report-type-card.illness i {
+            color: #f97316;
+        }
+
+        .report-type-card.unsafe-cond i {
+            color: #eab308;
+        }
+
+        .report-type-card.unsafe-act i {
+            color: #a855f7;
+        }
+
+        .report-type-card.hazard i {
+            color: #3b82f6;
+        }
+
+        /* Risk Levels */
+        .risk-levels {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .risk-level {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .risk-indicator {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .risk-low {
+            background: #22c55e;
+        }
+
+        .risk-medium {
+            background: #eab308;
+            color: #000;
+        }
+
+        .risk-high {
+            background: #ef4444;
+        }
+
+        .risk-level .risk-text strong {
+            display: block;
+            font-size: 0.95rem;
+        }
+
+        .risk-level .risk-text p {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin: 0;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            opacity: 0.7;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+        }
+
+        /* ==================== */
+        /* TABLET BREAKPOINT */
+        /* ==================== */
+        @media (min-width: 480px) {
+            .nav-tabs {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .report-types {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .role-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .status-flow {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .status-badge {
+                width: auto;
+            }
+
+            .arrow {
+                transform: rotate(0deg);
+            }
+        }
+
+        /* ==================== */
+        /* LARGER TABLET */
+        /* ==================== */
+        @media (min-width: 768px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            .nav-tabs {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                padding: 1rem;
+            }
+
+            .nav-tab {
+                padding: 0.75rem 1.25rem;
+                font-size: 0.85rem;
+                flex: 0 0 auto;
+            }
+
+            .nav-tab .tab-text {
+                display: inline;
+            }
+
+            .flowchart-section {
+                padding: 1.5rem;
+            }
+
+            .mermaid {
+                padding: 1.5rem;
+            }
+
+            .scroll-hint {
+                display: none;
+            }
+
+            .report-types {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .report-type-card {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .report-type-card .text-content {
+                text-align: center;
+            }
+
+            .risk-levels {
+                flex-direction: row;
+                justify-content: center;
+            }
+
+            .risk-level {
+                padding: 1rem 1.5rem;
+            }
+        }
+
+        /* ==================== */
+        /* DESKTOP BREAKPOINT */
+        /* ==================== */
+        @media (min-width: 1024px) {
+            .container {
+                padding: 2rem;
+            }
+
+            .header {
+                padding: 2rem;
+            }
+
+            .nav-tabs {
+                justify-content: flex-start;
+            }
+
+            .nav-tab {
+                padding: 0.75rem 1.5rem;
+                font-size: 0.9rem;
+            }
+
+            .nav-tab:hover {
+                transform: translateY(-2px);
+            }
+
+            .flowchart-section {
+                padding: 2rem;
+                border-radius: 16px;
+            }
+
+            .mermaid {
+                padding: 2rem;
+                min-width: auto;
+            }
+
+            .role-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 1.5rem;
+            }
+
+            .role-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                border-color: rgba(5, 150, 105, 0.5);
+            }
+
+            .report-types {
+                grid-template-columns: repeat(5, 1fr);
+            }
+
+            .risk-level {
+                padding: 1rem 2rem;
+            }
+        }
+
+        /* ==================== */
+        /* TOUCH DEVICE OPTIMIZATIONS */
+        /* ==================== */
+        @media (hover: none) {
+
+            .nav-tab:hover,
+            .role-card:hover,
+            .report-type-card:hover {
+                transform: none;
+                box-shadow: none;
+            }
+        }
+
+        /* ==================== */
+        /* LANDSCAPE MODE ON SMALL DEVICES */
+        /* ==================== */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .header {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 1.25rem;
+            }
+
+            .header p {
+                font-size: 0.75rem;
+            }
+
+            .nav-tabs {
+                grid-template-columns: repeat(6, 1fr);
+                margin-bottom: 1rem;
+            }
+
+            .nav-tab {
+                padding: 0.4rem;
+                font-size: 0.7rem;
+                min-height: 36px;
+            }
+
+            .flowchart-section {
+                padding: 0.75rem;
+            }
+        }
+
+        /* ==================== */
+        /* VERY SMALL SCREENS (< 360px) */
+        /* ==================== */
+        @media (max-width: 359px) {
+            .header h1 {
+                font-size: 1rem;
+            }
+
+            .nav-tabs {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.35rem;
+                padding: 0.5rem;
+            }
+
+            .nav-tab {
+                padding: 0.5rem 0.4rem;
+                font-size: 0.65rem;
+            }
+
+            .nav-tab i {
+                font-size: 0.75rem;
+            }
+
+            .section-title {
+                font-size: 1rem;
+            }
+
+            .description-box {
+                padding: 0.6rem 0.75rem;
+                font-size: 0.8rem;
+            }
+
+            .status-badge {
+                padding: 0.5rem 1rem;
+                font-size: 0.7rem;
+            }
+
+            .role-card {
+                padding: 1rem;
+            }
+
+            .report-type-card {
+                padding: 0.75rem;
+            }
+
+            .report-type-card i {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Safe area for notched phones */
+        @supports (padding: env(safe-area-inset-bottom)) {
+            .footer {
+                padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <h1><i class="fas fa-shield-alt"></i> Flowchart Sistem HSE Monitor</h1>
+        <p>Pusat Penelitian Kelapa Sawit (PPKS) - Sistem Pelaporan & Monitoring HSE</p>
+    </header>
+
+    <div class="container">
+        <nav class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('main-flow')">
+                <i class="fas fa-project-diagram"></i> Alur Utama
+            </button>
+            <button class="nav-tab" onclick="showSection('report-flow')">
+                <i class="fas fa-file-alt"></i> Alur Pelaporan
+            </button>
+            <button class="nav-tab" onclick="showSection('process-flow')">
+                <i class="fas fa-cogs"></i> Alur Verifikasi
+            </button>
+            <button class="nav-tab" onclick="showSection('role-flow')">
+                <i class="fas fa-users"></i> Alur Berdasarkan Role
+            </button>
+            <button class="nav-tab" onclick="showSection('status-flow')">
+                <i class="fas fa-exchange-alt"></i> Alur Status
+            </button>
+            <button class="nav-tab" onclick="showSection('features')">
+                <i class="fas fa-list-check"></i> Fitur & Jenis Laporan
+            </button>
+        </nav>
+
+        <!-- Main System Flow -->
+        <section id="main-flow" class="flowchart-section active">
+            <h2 class="section-title"><i class="fas fa-project-diagram"></i> Alur Utama Sistem</h2>
+            <div class="description-box">
+                <p>Diagram ini menunjukkan alur utama sistem dari mulai user mengakses sistem hingga masuk ke dashboard
+                    sesuai role masing-masing.</p>
+            </div>
+            <span class="scroll-hint"><i class="fas fa-arrows-left-right"></i> Geser untuk melihat diagram
+                lengkap</span>
+            <div class="mermaid-wrapper">
+                <div class="mermaid">
+                    flowchart TB
+                    subgraph START["🚀 MULAI"]
+                    A[User Mengakses Sistem]
+                    end
+
+                    subgraph AUTH["🔐 AUTENTIKASI"]
+                    B{Sudah Login?}
+                    C[Halaman Login]
+                    D{Login Valid?}
+                    E[Error: Username/Password Salah]
+                    F[Simpan Session]
+                    end
+
+                    subgraph ROLE["👤 IDENTIFIKASI ROLE"]
+                    G{Cek Role User}
+                    H[Karyawan]
+                    I[Admin HSE]
+                    J[Kepala Bagian]
+                    K[Manajemen]
+                    end
+
+                    subgraph DASHBOARD["📊 DASHBOARD"]
+                    L[Dashboard Sesuai Role]
+                    end
+
+                    A --> B
+                    B -->|Tidak| C
+                    B -->|Ya| L
+                    C --> D
+                    D -->|Tidak| E
+                    E --> C
+                    D -->|Ya| F
+                    F --> G
+                    G -->|karyawan| H
+                    G -->|admin_hse| I
+                    G -->|kepala_bagian| J
+                    G -->|manajemen| K
+                    H --> L
+                    I --> L
+                    J --> L
+                    K --> L
+                </div>
+            </div>
+        </section>
+
+        <!-- Report Submission Flow -->
+        <section id="report-flow" class="flowchart-section">
+            <h2 class="section-title"><i class="fas fa-file-alt"></i> Alur Pembuatan Laporan</h2>
+            <div class="description-box">
+                <p>Proses lengkap pembuatan laporan HSE, dari pengisian form hingga notifikasi email terkirim ke Admin
+                    HSE.</p>
+            </div>
+            <span class="scroll-hint"><i class="fas fa-arrows-left-right"></i> Geser untuk melihat diagram
+                lengkap</span>
+            <div class="mermaid-wrapper">
+                <div class="mermaid">
+                    flowchart TB
+                    subgraph INPUT["📝 INPUT LAPORAN"]
+                    A[User Klik Buat Laporan]
+                    B{Mode Darurat?}
+                    C[Form Laporan Normal]
+                    D[Form Laporan Darurat]
+                    end
+
+                    subgraph FORM["📋 PENGISIAN FORM"]
+                    E[Pilih Jenis Laporan]
+                    F[Isi Detail Kejadian]
+                    G[Upload Bukti Foto]
+                    H[Pilih Tingkat Risiko]
+                    I{Data Valid?}
+                    end
+
+                    subgraph PROCESS["⚙️ PROSES"]
+                    J[Simpan ke Database]
+                    K[Log Aktivitas]
+                    L[Kirim Notifikasi Email]
+                    M{Laporan Darurat?}
+                    N[Status: Diajukan]
+                    O[Status: Darurat]
+                    end
+
+                    subgraph END_REPORT["✅ SELESAI"]
+                    P[Redirect ke Dashboard]
+                    Q[Tampilkan Pesan Sukses]
+                    end
+
+                    A --> B
+                    B -->|Tidak| C
+                    B -->|Ya| D
+                    C --> E
+                    D --> E
+                    E --> F
+                    F --> G
+                    G --> H
+                    H --> I
+                    I -->|Tidak| F
+                    I -->|Ya| J
+                    J --> K
+                    K --> L
+                    L --> M
+                    M -->|Tidak| N
+                    M -->|Ya| O
+                    N --> P
+                    O --> P
+                    P --> Q
+                </div>
+            </div>
+        </section>
+
+        <!-- Report Processing Flow -->
+        <section id="process-flow" class="flowchart-section">
+            <h2 class="section-title"><i class="fas fa-cogs"></i> Alur Verifikasi & Penanganan</h2>
+            <div class="description-box">
+                <p>Proses verifikasi dan penanganan laporan oleh Admin HSE, termasuk analisis root cause dan tindakan
+                    preventif.</p>
+            </div>
+            <span class="scroll-hint"><i class="fas fa-arrows-left-right"></i> Geser untuk melihat diagram
+                lengkap</span>
+            <div class="mermaid-wrapper">
+                <div class="mermaid">
+                    flowchart TB
+                    subgraph RECEIVE["📥 PENERIMAAN"]
+                    A[Laporan Masuk]
+                    B{Status?}
+                    C[Laporan Normal]
+                    D[Laporan Darurat]
+                    end
+
+                    subgraph VERIFY["✔️ VERIFIKASI"]
+                    E[Admin Review Laporan]
+                    F{Laporan Valid?}
+                    G[Status: Diverifikasi]
+                    H[Status: Ditolak]
+                    end
+
+                    subgraph ACTION["🔧 TINDAK LANJUT"]
+                    J[Analisis Root Cause]
+                    K[Tindakan Preventif]
+                    L[Status: Ditindaklanjuti]
+                    M[Catat Response Time]
+                    end
+
+                    subgraph RESOLVE["✅ PENYELESAIAN"]
+                    N[Implementasi Solusi]
+                    O[Status: Selesai]
+                    P[Catat Resolved Time]
+                    end
+
+                    A --> B
+                    B -->|Diajukan| C
+                    B -->|Darurat| D
+                    C --> E
+                    D --> E
+                    E --> F
+                    F -->|Ya| G
+                    F -->|Tidak| H
+                    G --> J
+                    J --> K
+                    K --> L
+                    L --> M
+                    M --> N
+                    N --> O
+                    O --> P
+                </div>
+            </div>
+        </section>
+
+        <!-- Role-based Flow -->
+        <section id="role-flow" class="flowchart-section">
+            <h2 class="section-title"><i class="fas fa-users"></i> Alur Berdasarkan Role</h2>
+            <div class="description-box">
+                <p>Setiap role memiliki akses fitur yang berbeda sesuai dengan tanggung jawab masing-masing.</p>
+            </div>
+
+            <div class="role-grid">
+                <div class="role-card">
+                    <h3><i class="fas fa-hard-hat"></i> Karyawan</h3>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Dashboard Personal</li>
+                        <li><i class="fas fa-check"></i> Buat Laporan</li>
+                        <li><i class="fas fa-check"></i> Laporan Darurat</li>
+                        <li><i class="fas fa-check"></i> Riwayat Laporan Sendiri</li>
+                        <li><i class="fas fa-check"></i> Pengaturan Profil</li>
+                        <li><i class="fas fa-check"></i> Kontak Darurat</li>
+                    </ul>
+                </div>
+
+                <div class="role-card">
+                    <h3><i class="fas fa-user-shield"></i> Admin HSE</h3>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Semua Fitur Karyawan</li>
+                        <li><i class="fas fa-check"></i> Monitoring Semua Laporan</li>
+                        <li><i class="fas fa-check"></i> Verifikasi Laporan</li>
+                        <li><i class="fas fa-check"></i> Tindak Lanjut & Update Status</li>
+                        <li><i class="fas fa-check"></i> Kelola User</li>
+                        <li><i class="fas fa-check"></i> Kelola Divisi</li>
+                        <li><i class="fas fa-check"></i> Rekap & Statistik</li>
+                        <li><i class="fas fa-check"></i> Audit Logs</li>
+                    </ul>
+                </div>
+
+                <div class="role-card">
+                    <h3><i class="fas fa-user-tie"></i> Kepala Bagian</h3>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Semua Fitur Karyawan</li>
+                        <li><i class="fas fa-check"></i> Monitoring Unit Sendiri</li>
+                        <li><i class="fas fa-check"></i> Alert Laporan Darurat</li>
+                        <li><i class="fas fa-check"></i> Filter Berdasarkan Status</li>
+                        <li><i class="fas fa-check"></i> Lihat Detail Laporan</li>
+                    </ul>
+                </div>
+
+                <div class="role-card">
+                    <h3><i class="fas fa-building"></i> Manajemen</h3>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Dashboard Komprehensif</li>
+                        <li><i class="fas fa-check"></i> Statistik Lengkap</li>
+                        <li><i class="fas fa-check"></i> Monitoring Semua Unit</li>
+                        <li><i class="fas fa-check"></i> Rekap & Analisis</li>
+                        <li><i class="fas fa-check"></i> Chart Trend Bulanan</li>
+                        <li><i class="fas fa-check"></i> Lokasi Risiko Tinggi</li>
+                        <li><i class="fas fa-check"></i> Analisis Waktu Respon</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Status Flow -->
+        <section id="status-flow" class="flowchart-section">
+            <h2 class="section-title"><i class="fas fa-exchange-alt"></i> Alur Status Laporan</h2>
+            <div class="description-box">
+                <p>Setiap laporan memiliki siklus status dari awal dibuat hingga selesai atau ditolak.</p>
+            </div>
+
+            <span class="scroll-hint"><i class="fas fa-arrows-left-right"></i> Geser untuk melihat diagram
+                lengkap</span>
+            <div class="mermaid-wrapper">
+                <div class="mermaid">
+                    stateDiagram-v2
+                    [*] --> Draft: Laporan Dibuat
+                    Draft --> Diajukan: User Submit
+                    Draft --> Darurat: Emergency Submit
+                    Diajukan --> Diverifikasi: Admin Approve
+                    Diajukan --> Ditolak: Admin Reject
+                    Darurat --> Dalam Penanganan: Admin Respond
+                    Diverifikasi --> Dalam Penanganan: Mulai Penanganan
+                    Dalam Penanganan --> Selesai: Terselesaikan
+                    Ditolak --> [*]
+                    Selesai --> [*]
+                </div>
+            </div>
+
+            <div class="status-flow" style="margin-top: 2rem;">
+                <span class="status-badge draft">Draft</span>
+                <span class="arrow">→</span>
+                <span class="status-badge dikirim">Diajukan</span>
+                <span class="arrow">→</span>
+                <span class="status-badge diverifikasi">Diverifikasi</span>
+                <span class="arrow">→</span>
+                <span class="status-badge ditindaklanjuti">Dalam Penanganan</span>
+                <span class="arrow">→</span>
+                <span class="status-badge selesai">Selesai</span>
+            </div>
+
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <p style="opacity: 0.7; margin-bottom: 1rem;">Alternatif untuk Laporan Darurat:</p>
+                <div class="status-flow">
+                    <span class="status-badge draft">Draft</span>
+                    <span class="arrow">→</span>
+                    <span class="status-badge darurat">🚨 Darurat</span>
+                    <span class="arrow">→</span>
+                    <span class="status-badge ditindaklanjuti">Dalam Penanganan</span>
+                    <span class="arrow">→</span>
+                    <span class="status-badge selesai">Selesai</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="flowchart-section">
+            <h2 class="section-title"><i class="fas fa-list-check"></i> Jenis Laporan HSE</h2>
+            <div class="description-box">
+                <p>Sistem mendukung 5 jenis laporan HSE sesuai standar keselamatan kerja.</p>
+            </div>
+
+            <div class="report-types">
+                <div class="report-type-card accident">
+                    <i class="fas fa-ambulance"></i>
+                    <div class="text-content">
+                        <h4>Kecelakaan Kerja</h4>
+                        <small>Kejadian yang menyebabkan cedera pada pekerja</small>
+                    </div>
+                </div>
+                <div class="report-type-card illness">
+                    <i class="fas fa-procedures"></i>
+                    <div class="text-content">
+                        <h4>Penyakit Akibat Kerja</h4>
+                        <small>Penyakit yang timbul akibat aktivitas kerja</small>
+                    </div>
+                </div>
+                <div class="report-type-card unsafe-cond">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div class="text-content">
+                        <h4>Kondisi Tidak Aman</h4>
+                        <small>Unsafe Condition pada lingkungan kerja</small>
+                    </div>
+                </div>
+                <div class="report-type-card unsafe-act">
+                    <i class="fas fa-user-slash"></i>
+                    <div class="text-content">
+                        <h4>Tindakan Tidak Aman</h4>
+                        <small>Unsafe Action yang dilakukan pekerja</small>
+                    </div>
+                </div>
+                <div class="report-type-card hazard">
+                    <i class="fas fa-radiation"></i>
+                    <div class="text-content">
+                        <h4>Potensi Bahaya</h4>
+                        <small>Near Miss / potensi kejadian berbahaya</small>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 3rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-chart-line" style="color: #10b981;"></i> Tingkat Risiko
+            </h3>
+
+            <div class="risk-levels">
+                <div class="risk-level">
+                    <div class="risk-indicator risk-low">L</div>
+                    <div class="risk-text">
+                        <strong>Rendah</strong>
+                        <p>Risiko minor, dampak kecil</p>
+                    </div>
+                </div>
+                <div class="risk-level">
+                    <div class="risk-indicator risk-medium">M</div>
+                    <div class="risk-text">
+                        <strong>Sedang</strong>
+                        <p>Risiko moderat, perlu perhatian</p>
+                    </div>
+                </div>
+                <div class="risk-level">
+                    <div class="risk-indicator risk-high">H</div>
+                    <div class="risk-text">
+                        <strong>Tinggi</strong>
+                        <p>Risiko tinggi, penanganan segera</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="footer">
+        <p>HSE Monitor PPKS v1.0 | Dokumentasi Flowchart Sistem</p>
+        <p style="margin-top: 0.5rem; font-size: 0.85rem;">Dibuat pada: 19 Januari 2026</p>
+    </footer>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            themeVariables: {
+                primaryColor: '#059669',
+                primaryTextColor: '#fff',
+                primaryBorderColor: '#047857',
+                lineColor: '#10b981',
+                secondaryColor: '#1e293b',
+                tertiaryColor: '#334155'
+            },
+            flowchart: {
+                curve: 'basis',
+                padding: 20
+            }
+        });
+
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.flowchart-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Deactivate all tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Activate clicked tab
+            event.currentTarget.classList.add('active');
+        }
+    </script>
+</body>
+
+</html>

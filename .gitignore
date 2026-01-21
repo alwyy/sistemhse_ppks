@@ -1,0 +1,9 @@
+/assets/uploads/*
+!/assets/uploads/.gitkeep
+*.log
+email_log.txt
+.env
+.DS_Store
+Thumbs.db
+/node_modules
+/vendor
