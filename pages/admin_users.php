@@ -39,17 +39,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Fetch Users
+// Fetch Users
 $search = $_GET['search'] ?? '';
-$sql = "SELECT u.*, d.name as division_name FROM users u LEFT JOIN divisions d ON u.division_id = d.id";
+
+// Pagination Setup
+$page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
+$limit = 10;
+$offset = ($page - 1) * $limit;
+
+$base_sql = "FROM users u LEFT JOIN divisions d ON u.division_id = d.id";
+$where_clauses = [];
 $params = [];
 
 if ($search) {
-    $sql .= " WHERE u.username LIKE ? OR u.full_name LIKE ? OR u.email LIKE ? OR d.name LIKE ?";
+    $where_clauses[] = "(u.username LIKE ? OR u.full_name LIKE ? OR u.email LIKE ? OR d.name LIKE ?)";
     $param = "%$search%";
     $params = [$param, $param, $param, $param];
 }
 
-$sql .= " ORDER BY u.full_name ASC";
+$where_sql = "";
+if (!empty($where_clauses)) {
+    $where_sql = " WHERE " . implode(" AND ", $where_clauses);
+}
+
+// Count Total
+$stmt_count = $pdo->prepare("SELECT COUNT(*) " . $base_sql . $where_sql);
+$stmt_count->execute($params);
+$total_rows = $stmt_count->fetchColumn();
+$total_pages = ceil($total_rows / $limit);
+
+// Fetch Data
+$sql = "SELECT u.*, d.name as division_name " . $base_sql . $where_sql . " ORDER BY u.full_name ASC LIMIT $limit OFFSET $offset";
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $users = $stmt->fetchAll();
@@ -84,6 +104,32 @@ $divisions = $pdo->query("SELECT * FROM divisions ORDER BY name")->fetchAll();
             width: 90%;
             max-width: 500px;
             box-shadow: var(--shadow-lg);
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+        .page-link {
+            padding: 0.5rem 1rem;
+            border: 1px solid #E5E7EB;
+            border-radius: 0.375rem;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .page-link:hover {
+            background-color: #F3F4F6;
+        }
+        .page-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .page-link.disabled {
+            opacity: 0.5;
+            pointer-events: none;
         }
     </style>
 </head>
@@ -173,6 +219,38 @@ $divisions = $pdo->query("SELECT * FROM divisions ORDER BY name")->fetchAll();
                     </table>
                 </div>
             </div>
+            
+            <div style="margin-top: 1rem; color: var(--text-muted); font-size: 0.875rem;">
+                 Menampilkan <?= count($users) ?> dari <?= $total_rows ?> user.
+            </div>
+
+            <!-- Pagination -->
+            <?php if ($total_pages > 1): ?>
+            <div class="pagination">
+                <?php 
+                    $baseUrl = "?search=" . urlencode($search) . "&";
+                ?>
+                
+                <!-- Previous -->
+                <?php if ($page > 1): ?>
+                    <a href="<?= $baseUrl ?>page=<?= $page - 1 ?>" class="page-link"><i class="fas fa-chevron-left"></i></a>
+                <?php else: ?>
+                    <span class="page-link disabled"><i class="fas fa-chevron-left"></i></span>
+                <?php endif; ?>
+
+                <!-- Numbers -->
+                <?php for ($i = 1; $i <= $total_pages; $i++): ?>
+                    <a href="<?= $baseUrl ?>page=<?= $i ?>" class="page-link <?= $i == $page ? 'active' : '' ?>"><?= $i ?></a>
+                <?php endfor; ?>
+
+                <!-- Next -->
+                <?php if ($page < $total_pages): ?>
+                    <a href="<?= $baseUrl ?>page=<?= $page + 1 ?>" class="page-link"><i class="fas fa-chevron-right"></i></a>
+                <?php else: ?>
+                    <span class="page-link disabled"><i class="fas fa-chevron-right"></i></span>
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
         </main>
     </div>
 

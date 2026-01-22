@@ -235,7 +235,7 @@ $divisions = $stmt_div->fetchAll();
                                class="btn" style="background: #DC2626; color: white; flex: 1; justify-content: center;">
                                 <i class="fas fa-phone-alt"></i> Telepon Darurat (<?= $emergency_phone ?>)
                             </a>
-                            <a href="https://wa.me/<?= $emergency_whatsapp ?>?text=<?= $whatsapp_message ?>" 
+                            <a id="whatsappBtn" href="https://wa.me/<?= $emergency_whatsapp ?>?text=<?= $whatsapp_message ?>" 
                                target="_blank"
                                onclick="logEmergencyAction('whatsapp_report')"
                                class="btn" style="background: #25D366; color: white; flex: 1; justify-content: center;">
@@ -286,7 +286,7 @@ $divisions = $stmt_div->fetchAll();
 
                         <div class="form-group">
                             <label class="form-label">Judul Laporan <span style="color: red;">*</span></label>
-                            <input type="text" name="title" class="form-control" placeholder="Contoh: Tumpahan bahan kimia di Lab A" required>
+                            <input type="text" name="title" id="reportTitle" class="form-control" placeholder="Contoh: Tumpahan bahan kimia di Lab A" required>
                         </div>
 
                         <div class="form-group">
@@ -304,7 +304,7 @@ $divisions = $stmt_div->fetchAll();
                         <div class="form-row">
                             <div class="form-group">
                                 <label class="form-label">Bagian / Unit Kerja <span style="color: red;">*</span></label>
-                                <select name="division_id" class="form-control" required>
+                                <select name="division_id" id="reportDivision" class="form-control" required>
                                     <option value="">Pilih Bagian...</option>
                                     <?php foreach ($divisions as $div): ?>
                                         <option value="<?= $div['id'] ?>"><?= htmlspecialchars($div['name']) ?></option>
@@ -348,7 +348,7 @@ $divisions = $stmt_div->fetchAll();
 
                         <div class="form-group">
                             <label class="form-label">Deskripsi Kejadian <span style="color: red;">*</span></label>
-                            <textarea name="description" class="form-control" rows="5" placeholder="Jelaskan kronologi kejadian atau kondisi bahaya secara detail..." required></textarea>
+                            <textarea name="description" id="reportDesc" class="form-control" rows="5" placeholder="Jelaskan kronologi kejadian atau kondisi bahaya secara detail..." required></textarea>
                         </div>
 
                         <div class="form-group">
@@ -395,6 +395,31 @@ $divisions = $stmt_div->fetchAll();
             if (this.checked) {
                 document.querySelector('input[name="risk_level"][value="Tinggi"]').checked = true;
             }
+        });
+
+        // Dynamic WhatsApp Message
+        const whatsappBtn = document.getElementById('whatsappBtn');
+        const reportTitle = document.getElementById('reportTitle');
+        const reportDesc = document.getElementById('reportDesc');
+        const reportDivision = document.getElementById('reportDivision');
+        const reporterName = '<?= $_SESSION['full_name'] ?>';
+        const baseDivision = '<?= $_SESSION['division_name'] ?>';
+
+        function updateWhatsAppLink() {
+            if (!whatsappBtn) return;
+            
+            const title = reportTitle.value || '(Tanpa Judul)';
+            const desc = reportDesc.value || '(Tanpa Deskripsi)';
+            const division = reportDivision.options[reportDivision.selectedIndex]?.text || baseDivision;
+            const time = new Date().toLocaleString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':');
+            
+            const message = `DARURAT HSE\n\nJudul: ${title}\nLokasi/Unit: ${division}\nPelapor: ${reporterName}\nWaktu: ${time}\n\nKeterangan: ${desc}\n\nMohon segera ditindaklanjuti.`;
+            
+            whatsappBtn.href = `https://wa.me/62895414553396?text=${encodeURIComponent(message)}`;
+        }
+
+        [reportTitle, reportDesc, reportDivision].forEach(el => {
+            if (el) el.addEventListener('input', updateWhatsAppLink);
         });
     </script>
 </body>

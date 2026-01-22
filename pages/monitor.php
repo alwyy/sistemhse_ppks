@@ -53,6 +53,22 @@ if ($search) {
 
 $where_sql = implode(' AND ', $where_clauses);
 
+// Pagination Setup
+$page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
+$limit = 10;
+$offset = ($page - 1) * $limit;
+
+// Count Total for Pagination
+$count_query = "SELECT COUNT(*) 
+          FROM reports r 
+          JOIN users u ON r.user_id = u.id 
+          LEFT JOIN divisions d ON r.division_id = d.id 
+          WHERE $where_sql";
+$stmt_count = $pdo->prepare($count_query);
+$stmt_count->execute($params);
+$total_rows = $stmt_count->fetchColumn();
+$total_pages = ceil($total_rows / $limit);
+
 // Count emergency reports for badge
 $emergency_count = 0;
 if ($role === 'admin_hse' || $role === 'manajemen') {
@@ -65,7 +81,7 @@ $query = "SELECT r.*, u.full_name, d.name as division_name
           JOIN users u ON r.user_id = u.id 
           LEFT JOIN divisions d ON r.division_id = d.id 
           WHERE $where_sql 
-          ORDER BY r.id DESC";
+          ORDER BY r.id DESC LIMIT $limit OFFSET $offset";
 
 $stmt = $pdo->prepare($query);
 $stmt->execute($params);
@@ -127,6 +143,32 @@ $reports = $stmt->fetchAll();
         .emergency-row td:first-child::before {
             content: '🚨';
             margin-right: 0.25rem;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+        .page-link {
+            padding: 0.5rem 1rem;
+            border: 1px solid #E5E7EB;
+            border-radius: 0.375rem;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .page-link:hover {
+            background-color: #F3F4F6;
+        }
+        .page-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .page-link.disabled {
+            opacity: 0.5;
+            pointer-events: none;
         }
     </style>
 </head>
@@ -239,7 +281,7 @@ $reports = $stmt->fetchAll();
             <!-- Results Summary -->
             <div style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
                 <span style="color: var(--text-muted); font-size: 0.875rem;">
-                    Menampilkan <strong><?= count($reports) ?></strong> laporan
+                    Menampilkan <strong><?= count($reports) ?></strong> dari <strong><?= $total_rows ?></strong> laporan (Halaman <?= $page ?>/<?= $total_pages ?>)
                 </span>
             </div>
 
@@ -322,6 +364,59 @@ $reports = $stmt->fetchAll();
                     </table>
                 </div>
             </div>
+
+            <!-- Pagination -->
+            <?php if ($total_pages > 1): ?>
+            <div class="pagination">
+                <!-- Build query string for pagination links -->
+                <?php 
+                    $queryParams = $_GET;
+                    unset($queryParams['page']);
+                    $queryString = http_build_query($queryParams);
+                    $baseUrl = "?" . ($queryString ? $queryString . "&" : "");
+                ?>
+
+                <!-- Previous -->
+                <?php if ($page > 1): ?>
+                    <a href="<?= $baseUrl ?>page=<?= $page - 1 ?>" class="page-link">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                <?php else: ?>
+                    <span class="page-link disabled"><i class="fas fa-chevron-left"></i></span>
+                <?php endif; ?>
+
+                <!-- Page Numbers -->
+                <?php
+                $range = 2;
+                $start_page = max(1, $page - $range);
+                $end_page = min($total_pages, $page + $range);
+
+                if ($start_page > 1) {
+                        echo '<a href="' . $baseUrl . 'page=1" class="page-link">1</a>';
+                        if ($start_page > 2) echo '<span class="page-link disabled">...</span>';
+                }
+
+                for ($i = $start_page; $i <= $end_page; $i++) {
+                    $active = $i == $page ? 'active' : '';
+                    echo '<a href="' . $baseUrl . 'page=' . $i . '" class="page-link ' . $active . '">' . $i . '</a>';
+                }
+
+                if ($end_page < $total_pages) {
+                    if ($end_page < $total_pages - 1) echo '<span class="page-link disabled">...</span>';
+                    echo '<a href="' . $baseUrl . 'page=' . $total_pages . '" class="page-link">' . $total_pages . '</a>';
+                }
+                ?>
+
+                <!-- Next -->
+                <?php if ($page < $total_pages): ?>
+                    <a href="<?= $baseUrl ?>page=<?= $page + 1 ?>" class="page-link">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                <?php else: ?>
+                    <span class="page-link disabled"><i class="fas fa-chevron-right"></i></span>
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
         </main>
     </div>
     <script>

@@ -8,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = $_POST['username'] ?? '';
     $password = $_POST['password'] ?? '';
 
-    $stmt = $pdo->prepare("SELECT * FROM users WHERE username = ?");
+    $stmt = $pdo->prepare("SELECT u.*, d.name as division_name FROM users u LEFT JOIN divisions d ON u.division_id = d.id WHERE u.username = ?");
     $stmt->execute([$username]);
     $user = $stmt->fetch();
 
@@ -17,6 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['role'] = $user['role'];
         $_SESSION['full_name'] = $user['full_name'];
         $_SESSION['division_id'] = $user['division_id'];
+        $_SESSION['division_name'] = $user['division_name'] ?: 'Umum';
         
         header('Location: dashboard.php');
         exit;

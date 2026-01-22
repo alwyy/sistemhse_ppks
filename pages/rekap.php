@@ -252,7 +252,7 @@ $total_reports = $overall['total'] ?? 0;
                     <i class="fas fa-chart-pie"></i> Overview
                 </a>
                 <a href="rekap.php?type=preventive" class="view-tab <?= $view_type === 'preventive' ? 'active' : '' ?>">
-                    <i class="fas fa-shield-alt"></i> Analisis Preventif
+                    <i class="fas fa-shield-alt"></i> Mitigasi & Pencegahan Risiko
                 </a>
                 <a href="rekap.php?type=response" class="view-tab <?= $view_type === 'response' ? 'active' : '' ?>">
                     <i class="fas fa-clock"></i> Waktu Respon
@@ -363,7 +363,7 @@ $total_reports = $overall['total'] ?? 0;
 
                 <!-- New Chart: Emergency vs Normal -->
                 <div class="card analysis-card">
-                    <h3 style="font-size: 1rem; margin-bottom: 1rem;"><i class="fas fa-balance-scale"></i> Darurat</h3>
+                    <h3 style="font-size: 1rem; margin-bottom: 1rem;"><i class="fas fa-truck-medical"></i> Darurat</h3>
                     <div class="chart-container-wrapper" style="min-height: 200px;">
                         <canvas id="priorityChart"></canvas>
                     </div>
@@ -375,7 +375,7 @@ $total_reports = $overall['total'] ?? 0;
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
                 <div class="metric-card" style="border-left: 4px solid #0EA5E9;">
                     <div class="value" style="color: #0EA5E9;"><?= $preventive['total'] ?? 0 ?></div>
-                    <div class="label">Total Laporan Preventif</div>
+                    <div class="label">Total Laporan Mitigasi</div>
                 </div>
                 <div class="metric-card">
                     <div class="value"><?= $preventive['near_miss'] ?? 0 ?></div>

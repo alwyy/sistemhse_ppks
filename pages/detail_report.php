@@ -321,7 +321,7 @@ $is_emergency = $report['is_emergency'] || $report['status'] === 'Darurat';
                     <!-- Preventive Action (if filled) -->
                     <?php if ($report['preventive_action'] || $report['root_cause']): ?>
                     <div class="card" style="border-left: 4px solid #0EA5E9;">
-                        <h3 style="margin-bottom: 1rem; color: #0EA5E9;"><i class="fas fa-shield-alt"></i> Analisis & Tindakan Preventif</h3>
+                        <h3 style="margin-bottom: 1rem; color: #0EA5E9;"><i class="fas fa-shield-alt"></i> Mitigasi & Pencegahan Risiko</h3>
                         <?php if ($report['root_cause']): ?>
                         <div style="margin-bottom: 1rem;">
                             <label style="color: var(--text-muted); font-size: 0.875rem;">Akar Masalah (Root Cause)</label>
@@ -406,7 +406,7 @@ $is_emergency = $report['is_emergency'] || $report['status'] === 'Darurat';
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Rekomendasi Pencegahan</label>
-                                <textarea name="preventive_action" class="form-control" rows="3" placeholder="Tindakan preventif yang direkomendasikan..."><?= htmlspecialchars($report['preventive_action'] ?? '') ?></textarea>
+                                <textarea name="preventive_action" class="form-control" rows="3" placeholder="Tindakan pencegahan yang direkomendasikan..."><?= htmlspecialchars($report['preventive_action'] ?? '') ?></textarea>
                             </div>
                             <button type="submit" class="btn btn-primary" style="width: 100%;">
                                 <i class="fas fa-save"></i> Simpan Perubahan
@@ -419,6 +419,13 @@ $is_emergency = $report['is_emergency'] || $report['status'] === 'Darurat';
                     <div class="card">
                         <h3 style="margin-bottom: 1rem; font-size: 1.125rem;">Aksi Lainnya</h3>
                         <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <?php 
+                            $wa_msg = urlencode("DARURAT HSE (Forwarded)\n\nID: #{$report['id']}\nJudul: {$report['title']}\nJenis: {$report['report_type']}\nUnit: {$report['division_name']}\nLokasi: {$report['location']}\nPelapor: {$report['full_name']}\nWaktu: " . date('d/m/Y H:i', strtotime($report['created_at'])) . "\n\nKeterangan:\n{$report['description']}\n\nStatus: {$report['status']}");
+                            ?>
+                            <a href="https://wa.me/62895414553396?text=<?= $wa_msg ?>" target="_blank" class="btn" style="background: #25D366; color: white; width: 100%; justify-content: center;">
+                                <i class="fab fa-whatsapp"></i> Teruskan ke WhatsApp
+                            </a>
+
                             <button onclick="window.open('print_report.php?id=<?= $report['id'] ?>', '_blank')" class="btn btn-outline" style="width: 100%; justify-content: center;">
                                 <i class="fas fa-print"></i> Cetak Laporan
                             </button>

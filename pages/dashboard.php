@@ -72,7 +72,7 @@ if ($role === 'admin_hse' || $role === 'manajemen' || $role === 'kepala_bagian')
                               JOIN users u ON r.user_id = u.id 
                               LEFT JOIN divisions d ON r.division_id = d.id 
                               WHERE r.status = 'Darurat' AND $emergency_where 
-                              ORDER BY r.created_at DESC LIMIT 5");
+                              ORDER BY r.id DESC LIMIT 5");
     $stmt_emg->execute($params);
     $emergency_reports = $stmt_emg->fetchAll();
 }
@@ -84,7 +84,7 @@ $stmt_recent = $pdo->prepare("SELECT r.*, u.full_name, d.name as division_name
                               JOIN users u ON r.user_id = u.id 
                               LEFT JOIN divisions d ON r.division_id = d.id 
                               WHERE $where_clause 
-                              ORDER BY r.created_at DESC LIMIT $limit");
+                              ORDER BY r.id DESC LIMIT $limit");
 $stmt_recent->execute($params);
 $recent_reports = $stmt_recent->fetchAll();
 
@@ -376,8 +376,8 @@ $recent_reports = $stmt_recent->fetchAll();
             <?php 
             $emergency_phone = '62895414553396';
             $emergency_whatsapp = '6282267423152';
-            $user_division = $_SESSION['division_name'] ?? 'Unit Kerja';
-            $whatsapp_message = urlencode("DARURAT HSE \n\nTelah terjadi kejadian darurat di unit *$user_division*.\n\nPelapor: " . ($_SESSION['full_name'] ?? 'User') . "\nWaktu: " . date('d/m/Y H:i') . "\n\nMohon segera ditindaklanjuti.");
+            $user_division = $_SESSION['division_name'] ?? 'Kantor Pusat';
+            $whatsapp_message = urlencode("DARURAT HSE\n\nPelapor: " . ($_SESSION['full_name'] ?? 'Staf') . "\nUnit: $user_division\nWaktu: " . date('d/m/Y H:i') . "\n\nTerjadi keadaan darurat. Mohon segera ditindaklanjuti.");
             ?>
             <div class="card emergency-services-card" style="background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%); color: white; margin-bottom: 1.5rem; animation: pulse-emergency 2s infinite;">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
@@ -424,7 +424,7 @@ $recent_reports = $stmt_recent->fetchAll();
             <div class="preventive-section">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div>
-                        <h3 style="margin: 0; font-size: 1.25rem;"><i class="fas fa-shield-alt"></i> Analisis Preventif</h3>
+                        <h3 style="margin: 0; font-size: 1.25rem;"><i class="fas fa-shield-alt"></i> Mitigasi & Pencegahan Risiko</h3>
                         <p style="margin: 0.25rem 0 0 0; font-size: 0.875rem; opacity: 0.9;">Potensi bahaya & kondisi tidak aman bulan ini</p>
                     </div>
                     <a href="rekap.php?type=preventive" class="btn" style="background: rgba(255,255,255,0.2); color: white; font-size: 0.8rem;">
@@ -434,7 +434,7 @@ $recent_reports = $stmt_recent->fetchAll();
                 <div class="preventive-grid">
                     <div class="preventive-stat">
                         <div class="value"><?= $preventive['total_preventive'] ?? 0 ?></div>
-                        <div class="label">Total Laporan Preventif</div>
+                        <div class="label">Total Laporan Mitigasi</div>
                     </div>
                     <div class="preventive-stat" style="background: rgba(239, 68, 68, 0.3);">
                         <div class="value"><?= $preventive['high_risk'] ?? 0 ?></div>

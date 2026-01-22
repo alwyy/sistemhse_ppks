@@ -50,15 +50,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // Fetch Divisions
 $search = $_GET['search'] ?? '';
-$sql = "SELECT * FROM divisions";
+// Pagination Setup
+$page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
+$limit = 10;
+$offset = ($page - 1) * $limit;
+
 $params = [];
+$where_sql = "";
 
 if ($search) {
-    $sql .= " WHERE name LIKE ?";
+    $where_sql = " WHERE name LIKE ?";
     $params = ["%$search%"];
 }
 
-$sql .= " ORDER BY name ASC";
+// Count Total
+$stmt_count = $pdo->prepare("SELECT COUNT(*) FROM divisions" . $where_sql);
+$stmt_count->execute($params);
+$total_rows = $stmt_count->fetchColumn();
+$total_pages = ceil($total_rows / $limit);
+
+// Fetch Data
+$sql = "SELECT * FROM divisions" . $where_sql . " ORDER BY name ASC LIMIT $limit OFFSET $offset";
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $divisions = $stmt->fetchAll();
@@ -79,6 +91,32 @@ $divisions = $stmt->fetchAll();
         .modal-content {
             background: white; margin: 5rem auto; padding: 2rem; border-radius: var(--radius-lg);
             width: 90%; max-width: 400px; box-shadow: var(--shadow-lg);
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+        .page-link {
+            padding: 0.5rem 1rem;
+            border: 1px solid #E5E7EB;
+            border-radius: 0.375rem;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .page-link:hover {
+            background-color: #F3F4F6;
+        }
+        .page-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .page-link.disabled {
+            opacity: 0.5;
+            pointer-events: none;
         }
     </style>
 </head>
@@ -158,6 +196,38 @@ $divisions = $stmt->fetchAll();
                     </table>
                 </div>
             </div>
+            
+            <div style="margin-top: 1rem; color: var(--text-muted); font-size: 0.875rem;">
+                 Menampilkan <?= count($divisions) ?> dari <?= $total_rows ?> divisi.
+            </div>
+
+            <!-- Pagination -->
+            <?php if ($total_pages > 1): ?>
+            <div class="pagination">
+                <?php 
+                    $baseUrl = "?search=" . urlencode($search) . "&";
+                ?>
+                
+                <!-- Previous -->
+                <?php if ($page > 1): ?>
+                    <a href="<?= $baseUrl ?>page=<?= $page - 1 ?>" class="page-link"><i class="fas fa-chevron-left"></i></a>
+                <?php else: ?>
+                    <span class="page-link disabled"><i class="fas fa-chevron-left"></i></span>
+                <?php endif; ?>
+
+                <!-- Numbers -->
+                <?php for ($i = 1; $i <= $total_pages; $i++): ?>
+                    <a href="<?= $baseUrl ?>page=<?= $i ?>" class="page-link <?= $i == $page ? 'active' : '' ?>"><?= $i ?></a>
+                <?php endfor; ?>
+
+                <!-- Next -->
+                <?php if ($page < $total_pages): ?>
+                    <a href="<?= $baseUrl ?>page=<?= $page + 1 ?>" class="page-link"><i class="fas fa-chevron-right"></i></a>
+                <?php else: ?>
+                    <span class="page-link disabled"><i class="fas fa-chevron-right"></i></span>
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
         </main>
     </div>
 

@@ -5,8 +5,8 @@ $role = $_SESSION['role'];
 // Emergency Contact Configuration
 $emergency_phone = '62895414553396';
 $emergency_whatsapp = '62895414553396'; // WhatsApp format with country code
-$user_division = $_SESSION['division_name'] ?? 'Unit Kerja';
-$whatsapp_message = urlencode("DARURAT HSE\n\nTelah terjadi kejadian darurat di unit $user_division.\n\nPelapor: " . ($_SESSION['full_name'] ?? 'User') . "\nWaktu: " . date('d/m/Y H:i') . "\n\nMohon segera ditindaklanjuti.");
+$user_division = $_SESSION['division_name'] ?? 'Kantor Pusat';
+$whatsapp_message = urlencode("DARURAT HSE\n\nPelapor: " . ($_SESSION['full_name'] ?? 'Staf') . "\nUnit: $user_division\nWaktu: " . date('d/m/Y H:i') . "\n\nTerjadi keadaan darurat. Mohon segera ditindaklanjuti.");
 ?>
 <!-- Mobile Header -->
 <div class="mobile-header">
