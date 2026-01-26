@@ -95,15 +95,18 @@ $divisions = $pdo->query("SELECT * FROM divisions ORDER BY name")->fetchAll();
             width: 100%; height: 100%; 
             background: rgba(0,0,0,0.5);
             backdrop-filter: blur(4px);
+            overflow-y: auto;
+            padding: 2rem 1rem;
         }
         .modal-content {
             background: white;
-            margin: 5rem auto;
+            margin: 0 auto;
             padding: 2rem;
             border-radius: var(--radius-lg);
             width: 90%;
             max-width: 500px;
             box-shadow: var(--shadow-lg);
+            position: relative;
         }
         .pagination {
             display: flex;

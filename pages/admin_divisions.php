@@ -85,12 +85,25 @@ $divisions = $stmt->fetchAll();
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         .modal {
-            display: none; position: fixed; z-index: 1000; left: 0; top: 0; 
-            width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0; top: 0; 
+            width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.5); 
+            backdrop-filter: blur(4px);
+            overflow-y: auto;
+            padding: 2rem 1rem;
         }
         .modal-content {
-            background: white; margin: 5rem auto; padding: 2rem; border-radius: var(--radius-lg);
-            width: 90%; max-width: 400px; box-shadow: var(--shadow-lg);
+            background: white; 
+            margin: 0 auto; 
+            padding: 2rem; 
+            border-radius: var(--radius-lg);
+            width: 90%; 
+            max-width: 400px; 
+            box-shadow: var(--shadow-lg);
+            position: relative;
         }
         .pagination {
             display: flex;
