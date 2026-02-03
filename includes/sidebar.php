@@ -1,17 +1,17 @@
 ﻿<?php
 $current_page = basename($_SERVER['PHP_SELF']);
-$role = $_SESSION['role'];
+$role = $_SESSION['role'] ?? 'karyawan';
 
 // Emergency Contact Configuration
 $emergency_phone = '62895414553396';
-$emergency_whatsapp = '62895414553396'; // WhatsApp format with country code
+$emergency_whatsapp = '62895414553396';
 $user_division = $_SESSION['division_name'] ?? 'Kantor Pusat';
 $whatsapp_message = urlencode("DARURAT HSE\n\nPelapor: " . ($_SESSION['full_name'] ?? 'Staf') . "\nUnit: $user_division\nWaktu: " . date('d/m/Y H:i') . "\n\nTerjadi keadaan darurat. Mohon segera ditindaklanjuti.");
 ?>
 <!-- Mobile Header -->
 <div class="mobile-header">
     <div style="display: flex; align-items: center; gap: 0.75rem;">
-        <img src="../assets/img/logo.png" alt="Logo" style="height: 32px;">
+        <img src="../assets/img/logo.png" alt="Logo" style="height: 32px;" onerror="this.style.display='none'">
         <span style="font-weight: 700; color: var(--primary-color);">HSE PPKS</span>
     </div>
     <button class="menu-toggle" id="menuToggle">
@@ -23,9 +23,10 @@ $whatsapp_message = urlencode("DARURAT HSE\n\nPelapor: " . ($_SESSION['full_name
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <aside class="sidebar" id="sidebar">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <!-- Logo Section -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
         <a href="dashboard.php" class="sidebar-logo" style="margin-bottom: 0;">
-            <img src="../assets/img/logo.png" alt="HSE Logo" style="height: 40px; width: auto; margin-right: 10px;">
+            <img src="../assets/img/logo.png" alt="HSE Logo" style="height: 40px; width: auto;" onerror="this.style.display='none'">
             <span style="font-weight: 700; font-size: 1.25rem;">HSE PPKS</span>
         </a>
         <button class="menu-toggle" id="closeSidebar" style="display: none;">
@@ -56,16 +57,17 @@ $whatsapp_message = urlencode("DARURAT HSE\n\nPelapor: " . ($_SESSION['full_name
         </div>
     </div>
     
-    <div style="margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem; padding: 0.5rem;">
+    <!-- User Profile Section -->
+    <div style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; padding: 0.75rem; background: rgba(46, 125, 50, 0.05); border-radius: var(--radius-md);">
         <?php if (!empty($_SESSION['profile_photo'])): ?>
             <img src="../<?= htmlspecialchars($_SESSION['profile_photo']) ?>" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid white; box-shadow: var(--shadow-sm);">
         <?php else: ?>
             <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.25rem; border: 2px solid white; box-shadow: var(--shadow-sm);">
-                <?= strtoupper(substr($_SESSION['full_name'], 0, 1)) ?>
+                <?= strtoupper(substr($_SESSION['full_name'] ?? 'U', 0, 1)) ?>
             </div>
         <?php endif; ?>
-        <div style="overflow: hidden;">
-            <div style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><?= htmlspecialchars($_SESSION['full_name']) ?></div>
+        <div style="overflow: hidden; flex: 1;">
+            <div style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.9rem;"><?= htmlspecialchars($_SESSION['full_name'] ?? 'User') ?></div>
             <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: capitalize;">
                 <?= str_replace('_', ' ', $role) ?>
             </div>
@@ -135,7 +137,13 @@ $whatsapp_message = urlencode("DARURAT HSE\n\nPelapor: " . ($_SESSION['full_name
             </li>
         <?php endif; ?>
 
-        <li class="nav-item" style="margin-top: auto;">
+        <li class="nav-item" style="margin-top: auto; padding-top: 1rem; border-top: 1px solid #E5E7EB;">
+            <a href="profile.php" class="<?= $current_page == 'profile.php' ? 'active' : '' ?>">
+                <i class="fas fa-user-cog"></i> Profil Saya
+            </a>
+        </li>
+        
+        <li class="nav-item">
             <a href="../actions/logout.php" style="color: var(--danger-color);">
                 <i class="fas fa-sign-out-alt"></i> Keluar
             </a>
@@ -143,27 +151,8 @@ $whatsapp_message = urlencode("DARURAT HSE\n\nPelapor: " . ($_SESSION['full_name
     </ul>
 </aside>
 
-<style>
-@keyframes shake {
-    0%, 100% { transform: rotate(0deg); }
-    25% { transform: rotate(-10deg); }
-    75% { transform: rotate(10deg); }
-}
-.emergency-btn:hover {
-    transform: scale(1.05);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-}
-
-@media (max-width: 1024px) {
-    #closeSidebar {
-        display: flex !important;
-    }
-}
-</style>
-
 <script>
 function logEmergencyAction(type) {
-    // Log the emergency action via AJAX
     fetch('../actions/log_emergency.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -205,7 +194,6 @@ function toggleUserDropdown() {
     }
 }
 
-// Close dropdown when clicking outside
 window.addEventListener('click', function(e) {
     const dropdown = document.getElementById('userDropdownContent');
     const dropdownButton = document.querySelector('.user-dropdown button');
@@ -216,3 +204,11 @@ window.addEventListener('click', function(e) {
     }
 });
 </script>
+
+<style>
+@media (max-width: 1024px) {
+    #closeSidebar {
+        display: flex !important;
+    }
+}
+</style>
