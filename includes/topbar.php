@@ -1,4 +1,4 @@
-<div style="display: flex; align-items: center; gap: 1rem; flex-shrink: 0; margin-left: auto;">
+﻿<div style="display: flex; align-items: center; gap: 1rem; flex-shrink: 0; margin-left: auto;">
    <span style="font-size: 0.9rem; background: white; padding: 0.5rem 1rem; border-radius: 20px; box-shadow: var(--shadow-sm); display: inline-flex; align-items: center; gap: 0.5rem;">
        <i class="far fa-calendar-alt"></i> <?= date('d F Y') ?>
    </span>
